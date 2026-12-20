@@ -1,6 +1,6 @@
 // === Constants ===
 const BASE = "https://fsa-crud-2aa9294fe819.herokuapp.com/api";
-const COHORT = ""; // Make sure to change this!
+const COHORT = "/2610-ftb-ct-web-pt";
 const API = BASE + COHORT;
 
 // === State ===
@@ -8,6 +8,7 @@ let parties = [];
 let selectedParty;
 let rsvps = [];
 let guests = [];
+let name;
 
 /** Updates state with all parties from the API */
 async function getParties() {
@@ -113,8 +114,8 @@ function GuestList() {
   const $ul = document.createElement("ul");
   const guestsAtParty = guests.filter((guest) =>
     rsvps.find(
-      (rsvp) => rsvp.guestId === guest.id && rsvp.eventId === selectedParty.id
-    )
+      (rsvp) => rsvp.guestId === guest.id && rsvp.eventId === selectedParty.id,
+    ),
   );
 
   // Simple components can also be created anonymously:
@@ -127,6 +128,41 @@ function GuestList() {
 
   return $ul;
 }
+
+// === Form for adding a new party ===
+
+const $form = document.createElement("form");
+$form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = new FormData($form);
+  const name = data.get("name");
+  const description = data.get("description");
+  const location = data.get("location");
+  const date = data.get("date");
+  parties.push({
+    name,
+    description,
+    location,
+    id: parties.length + 1,
+    date: date,
+  });
+
+  console.log("New party added:", { name, description, location, date });
+  $form.reset();
+  render();
+});
+$form.innerHTML = `
+  <label for="name">Name:</label>
+  <input type="text" name="name" id="name" required>
+  <label for="description">Description:</label>
+  <input type="text" name="description" id="description" required>
+  <label for="location">Location:</label>
+  <input type="text" name="location" id="location" required>
+  <label for="date">Date:</label>
+  <input type="date" name="date" id="date" required>
+  <button type="submit">Add</button>
+`;
+document.body.appendChild($form);
 
 // === Render ===
 function render() {
@@ -142,6 +178,10 @@ function render() {
         <h2>Party Details</h2>
         <SelectedParty></SelectedParty>
       </section>
+      <section>
+        <h2>Add a New Party</h2>
+        
+      </section>  
     </main>
   `;
 
